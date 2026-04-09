@@ -25,7 +25,9 @@ class MainLoop extends Phaser.Scene {
         this.bigEnemyLevel = 5;
         this.bossLevel = 8;
         this.chaosLevel = 15;
-        this.endGameLevel = 20;
+        this.midGameBossMixLevel = 20;
+        this.lateGameBossHeavyLevel = 25;
+        this.endGameLevel = 30;
         //new game base stats
         this.startlevel = 1;
         this.startHealth = 10;
@@ -78,10 +80,30 @@ class MainLoop extends Phaser.Scene {
         if (this.shouldSpawnEnemy()) {
             //you basically lose if you get here
             if (gameManager.level >= this.endGameLevel) {
+                // Endgame spike (same original behavior), moved to level 30+
                 this.createBossEnemy();
                 this.createBigEnemy();
                 this.createEnemy();
+            } else if (gameManager.level >= this.lateGameBossHeavyLevel) {
+                // Level 25-29: 50/50 big or boss
+                const randomEnemy = Phaser.Math.Between(0, 1);
+                if (randomEnemy === 0) {
+                    this.createBigEnemy();
+                } else {
+                    this.createBossEnemy();
+                }
+            } else if (gameManager.level >= this.midGameBossMixLevel) {
+                // Level 20-24: split chance normal, big, boss
+                const randomEnemy = Phaser.Math.Between(0, 2);
+                if (randomEnemy === 0) {
+                    this.createEnemy();
+                } else if (randomEnemy === 1) {
+                    this.createBigEnemy();
+                } else {
+                    this.createBossEnemy();
+                }
             } else if (gameManager.level >= this.chaosLevel) {
+                // Level 15-19: original 50/50 normal vs big
                 const randomEnemy = Phaser.Math.Between(0,1);
                 if (randomEnemy === 0) {
                     this.createBigEnemy();
