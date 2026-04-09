@@ -22,10 +22,10 @@ class MainLoop extends Phaser.Scene {
         this.enemyInterval;
         this.lastEnemySpawnTime = 2000;
         //harder enemy starting waves
-        this.bigEnemyLevel = 5;
-        this.bossLevel = 8;
-        this.chaosLevel = 15;
-        this.endGameLevel = 20;
+        this.bigEnemyLevel = 6;
+        this.bossLevel = 10;
+        this.chaosLevel = 24;
+        this.endGameLevel = 32;
         //new game base stats
         this.startlevel = 1;
         this.startHealth = 10;
@@ -35,7 +35,7 @@ class MainLoop extends Phaser.Scene {
         this.startLevelUpBase = 10;
         this.startPreviousLevelScore = 0;
         this.scoreBase = 10;
-        this.levelScaling = 1.3;
+        this.levelScaling = 1.4;
         //STARTING NEW GAME
         this.resetGameData();
         this.updateGameData();
@@ -78,15 +78,22 @@ class MainLoop extends Phaser.Scene {
         if (this.shouldSpawnEnemy()) {
             //you basically lose if you get here
             if (gameManager.level >= this.endGameLevel) {
-                this.createBossEnemy();
-                this.createBigEnemy();
+                // Late game should feel intense but still survivable.
                 this.createEnemy();
+                if (Phaser.Math.Between(0, 100) < 55) {
+                    this.createBigEnemy();
+                }
+                if (Phaser.Math.Between(0, 100) < 18) {
+                    this.createBossEnemy();
+                }
             } else if (gameManager.level >= this.chaosLevel) {
-                const randomEnemy = Phaser.Math.Between(0,1);
-                if (randomEnemy === 0) {
+                const randomEnemy = Phaser.Math.Between(0, 99);
+                if (randomEnemy < 65) {
+                    this.createEnemy();
+                } else if (randomEnemy < 92) {
                     this.createBigEnemy();
                 } else {
-                    this.createEnemy();
+                    this.createBossEnemy();
                 }
             } else {
                 this.createEnemy();
@@ -236,8 +243,8 @@ class MainLoop extends Phaser.Scene {
         if (gameManager.moveSpeed < this.startMoveSpeed) {
             gameManager.moveSpeed = this.startMoveSpeed;
         }
-        //enemy spawn rate
-        this.enemyInterval = 2000 / gameManager.level;
+        // enemy spawn rate: ramp up, but clamp to avoid impossible late-game spam
+        this.enemyInterval = Math.max(420, 2200 / Math.pow(gameManager.level, 0.92));
 
         this.updateUI();
     }
